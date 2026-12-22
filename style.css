@@ -456,3 +456,41 @@ th, td { padding: 7px 8px; }
 .overtime-table .record-attendance { width: 72px; padding: 2px; }
 .overtime-table .record-custom { display: block; margin: 3px auto 0; }
 .overtime-table .record-custom[hidden] { display: none; }
+
+/* v3.19.1: compact header sync controls and unified dialog */
+.compact-app-header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; }
+.sync-tools { display: grid; justify-items: end; gap: 2px; min-width: 0; width: 124px; align-self: center; }
+.sync-controls { display: flex; align-items: center; gap: 3px; }
+.sync-action { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 30px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px; color: #4b5969; background: transparent; font: inherit; font-size: 11px; font-weight: 600; white-space: nowrap; transition: background .15s, color .15s; }
+.sync-action:hover { background: #edf2f7; color: var(--primary); }
+.sync-action:focus-visible, .sync-disconnect:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.sync-action.sync-settings { width: 30px; padding: 0; font-size: 21px; }
+.sync-glyph { font-family: "Segoe UI Symbol", "Arial Unicode MS", sans-serif; font-size: 19px; font-weight: 400; line-height: 1; }
+.sync-status { display: block; max-width: 100%; font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+.sync-status[data-state="ok"] { color: var(--success); }
+.sync-status[data-state="pending"] { color: var(--primary); }
+.sync-status[data-state="warning"] { color: var(--danger); }
+.sync-dialog { width: min(400px, calc(100vw - 32px)); max-width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 19px 20px; background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+.sync-dialog::backdrop { background: rgba(24,32,42,.30); }
+.sync-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sync-dialog h2 { margin: 0; font-size: 16px; letter-spacing: -.025em; }
+.sync-description { margin: 5px 0 13px; font-size: 11px; color: var(--muted); line-height: 1.55; }
+.sync-field { margin: 10px 0; }
+.sync-field label { display: block; margin-bottom: 5px; color: #4b5663; font-size: 11px; font-weight: 700; }
+.sync-field input { width: 100%; height: 36px; min-width: 0; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; color: var(--text); padding: 0 10px; font-size: 13px; }
+.sync-field input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(31,111,235,.12); }
+.sync-dialog-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.sync-dialog-actions .button { min-width: 74px; }
+.sync-disconnect { margin-right: auto; padding: 6px 0; border: 0; background: transparent; color: var(--muted); font-size: 11px; }
+.sync-disconnect:hover { color: var(--danger); }
+@media (max-width: 740px) {
+  .compact-app-header { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; }
+  .sync-tools { grid-column: 2; grid-row: 1; width: 108px; }
+  .header-month-summary { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+  .header-summary-item { border-left: 0; border-top: 1px solid var(--line); padding: 7px 0 0; text-align: left; }
+}
+@media (max-width: 380px) {
+  .sync-tools { width: 100px; }
+  .sync-action { padding: 0 4px; }
+  .app-title-wrap h1 { font-size: 21px; }
+}

@@ -7,7 +7,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>근무시간 계산기 v3.19</title>
+  <title>근무시간 계산기 v3.19.1</title>
 
   <script>
     (() => {
@@ -32,7 +32,7 @@
   <link id="appStylesheet" rel="stylesheet" />
   <script>
     document.getElementById("appStylesheet").href =
-      `style.css?v=3.19&cb=${encodeURIComponent(window.__APP_CACHE_BUST__)}`;
+      `style.css?v=3.19.1&cb=${encodeURIComponent(window.__APP_CACHE_BUST__)}`;
   </script>
   <style>
     #recordsBody tr.past-record td { background-color: #eef1f5; }
@@ -46,7 +46,7 @@
       <header class="app-header compact-app-header">
         <div class="app-title-wrap">
           <h1 id="app-title">근무시간 계산기</h1>
-          <p class="subline"><span id="todayLabel"></span><span class="dot">·</span>v3.19 Web</p>
+          <p class="subline"><span id="todayLabel"></span><span class="dot">·</span>v3.19.1 Web</p>
         </div>
         <div class="header-month-summary" aria-label="월간 기준 요약">
           <div class="header-summary-item">
@@ -60,9 +60,34 @@
             <small id="workingDaysText">워킹데이 × 8시간</small>
           </div>
         </div>
+        <div class="sync-tools" aria-label="GitHub 동기화">
+          <div class="sync-controls">
+            <button type="button" id="syncNow" class="sync-action" title="지금 동기화" aria-label="지금 동기화"><span class="sync-glyph" aria-hidden="true">↻</span><span>동기화</span></button>
+            <button type="button" id="syncConfig" class="sync-action sync-settings" title="GitHub 동기화 설정" aria-label="GitHub 동기화 설정"><span class="sync-glyph" aria-hidden="true">⚙</span></button>
+          </div>
+          <small id="syncStatus" class="sync-status" aria-live="polite" title="로컬 저장">로컬 저장</small>
+        </div>
       </header>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0"><button type="button" id="syncConfig">GitHub 동기화 설정</button><button type="button" id="syncNow">동기화</button><small id="syncStatus" aria-live="polite">로컬 저장</small></div>
-      <dialog id="syncDialog" style="max-width:90vw;width:420px;border:1px solid #aaa;border-radius:12px;padding:20px"><h3>GitHub 데이터 동기화</h3><p>비공개 저장소의 Contents 읽기/쓰기 권한 PAT를 사용하세요.</p><label>저장소 (owner/repo)<input id="syncRepo" placeholder="username/WorkTime_Data" style="width:100%"></label><label>Fine-grained PAT<input id="syncToken" type="password" autocomplete="off" style="width:100%"></label><p>토큰은 이 브라우저에만 저장됩니다.</p><button id="syncConnect" type="button">연결</button> <button id="syncDisconnect" type="button">연결 해제</button> <button id="syncClose" type="button">닫기</button></dialog>
+      <dialog id="syncDialog" class="sync-dialog" aria-labelledby="syncTitle">
+        <div class="sync-dialog-head">
+          <h2 id="syncTitle">GitHub 동기화 설정</h2>
+          <button id="syncClose" class="sync-action sync-settings" type="button" title="닫기" aria-label="닫기">×</button>
+        </div>
+        <p class="sync-description">비공개 저장소와 근무 기록을 동기화합니다.</p>
+        <div class="sync-field">
+          <label for="syncRepo">저장소 (owner/repo)</label>
+          <input id="syncRepo" placeholder="username/WorkTime_Data" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="sync-field">
+          <label for="syncToken">Fine-grained PAT</label>
+          <input id="syncToken" type="password" autocomplete="off" placeholder="Contents 읽기/쓰기 권한">
+        </div>
+        <p class="sync-description">토큰은 현재 브라우저의 로컬 저장소에만 저장됩니다.</p>
+        <div class="sync-dialog-actions">
+          <button id="syncDisconnect" class="sync-disconnect" type="button">연결 해제</button>
+          <button id="syncConnect" class="button primary compact" type="button">연결</button>
+        </div>
+      </dialog>
 
       <section class="panel month-panel compact-month-panel" aria-labelledby="month-title">
         <div class="month-panel-head compact-month-head">
@@ -253,7 +278,7 @@
 
   <script>
     const appScript = document.createElement("script");
-    appScript.src = `app.js?v=3.19&cb=${encodeURIComponent(window.__APP_CACHE_BUST__)}`;
+    appScript.src = `app.js?v=3.19.1&cb=${encodeURIComponent(window.__APP_CACHE_BUST__)}`;
     document.body.appendChild(appScript);
   </script>
 </body>

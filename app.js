@@ -1,6 +1,6 @@
 "use strict";
 
-const APP_VERSION = "v3.19";
+const APP_VERSION = "v3.19.1";
 const TARGET_WORK_MIN = 480;
 
 // 버전이 올라가도 데이터가 유지되도록 localStorage key는 버전과 분리합니다.
@@ -1234,7 +1234,7 @@ function init() {
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
+    if (event.key === "Escape" && ! $("syncDialog").open) {
       event.preventDefault();
       clearForm();
       showToast("하루 예상 근무시간을 초기화했습니다.");
@@ -1278,7 +1278,7 @@ const SYNC_META = "worktime_github_meta";
 let syncTimer, syncBusy=false, syncReady=false, syncRevision=0;
 function syncRead(key){try{return JSON.parse(localStorage.getItem(key)||"{}");}catch{return {};}}
 function syncSnapshot(){return {settings:loadSettings(),records:loadRecords()};}
-function syncStatus(msg){$("syncStatus").textContent=msg;}
+function syncStatus(msg){const status=$("syncStatus");status.textContent=msg;status.title=msg;status.dataset.state=msg.startsWith("동기화 완료")?"ok":msg.startsWith("동기화 중")||msg.includes("동기화 대기")?"pending":msg.includes("충돌")||msg.startsWith("로컬 저장 유지")?"warning":"local";}
 function syncChanged(){if(!syncReady)return; syncRevision++; clearTimeout(syncTimer); if(syncRead(SYNC_KEY).token){syncStatus("로컬 저장 · 동기화 대기");syncTimer=setTimeout(syncRun,900);}}
 function syncEncode(value){return btoa(Array.from(new TextEncoder().encode(JSON.stringify(value)),b=>String.fromCharCode(b)).join(""));}
 function syncDecode(value){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(value),c=>c.charCodeAt(0))));}
@@ -1316,6 +1316,6 @@ $("syncConfig").onclick=()=>{const c=syncRead(SYNC_KEY);$("syncRepo").value=c.re
 $("syncClose").onclick=()=>$("syncDialog").close();
 $("syncConnect").onclick=()=>{if(syncBusy)return;const repo=$("syncRepo").value.trim(),token=$("syncToken").value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){alert("저장소와 PAT를 확인하세요.");return;}localStorage.setItem(SYNC_KEY,JSON.stringify({repo,token}));$("syncDialog").close();syncRun();};
 $("syncDisconnect").onclick=()=>{if(syncBusy)return;localStorage.removeItem(SYNC_KEY);localStorage.removeItem(SYNC_META);clearTimeout(syncTimer);$("syncToken").value="";$("syncDialog").close();syncStatus("로컬 저장");};
-$("syncNow").onclick=syncRun;
+$("syncNow").onclick=()=>{if(!syncRead(SYNC_KEY).token){$("syncConfig").click();return;}syncRun();};
 window.addEventListener("online",syncRun);window.addEventListener("focus",syncRun);document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncRun();});syncRun();
 
