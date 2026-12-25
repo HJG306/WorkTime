@@ -7,7 +7,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>근무시간 계산기 v3.19.1</title>
+  <title>근무시간 계산기 v3.20.0</title>
 
   <script>
     (() => {
@@ -32,7 +32,7 @@
   <link id="appStylesheet" rel="stylesheet" />
   <script>
     document.getElementById("appStylesheet").href =
-      `style.css?v=3.19.1&cb=${encodeURIComponent(window.__APP_CACHE_BUST__)}`;
+      `style.css?v=3.20.0&cb=${encodeURIComponent(window.__APP_CACHE_BUST__)}`;
   </script>
   <style>
     #recordsBody tr.past-record td { background-color: #eef1f5; }
@@ -46,7 +46,7 @@
       <header class="app-header compact-app-header">
         <div class="app-title-wrap">
           <h1 id="app-title">근무시간 계산기</h1>
-          <p class="subline"><span id="todayLabel"></span><span class="dot">·</span>v3.19.1 Web</p>
+          <p class="subline"><span id="todayLabel"></span><span class="dot">·</span>v3.20.0 Web</p>
         </div>
         <div class="header-month-summary" aria-label="월간 기준 요약">
           <div class="header-summary-item">
@@ -152,6 +152,22 @@
           </div>
         </div>
         <div class="progress-track" aria-label="월간 초과근무 목표 진행률"><div id="monthProgressBar" class="progress-bar"></div></div>
+        <section class="pay" aria-label="예상 야근비">
+          <div class="pay-head"><b>예상 야근비 <small>세전</small></b><button type="button" id="payToggle" aria-expanded="false" aria-controls="payForm">시급 설정</button></div>
+          <div class="pay-grid" aria-live="polite">
+            <div>현재 누적<strong id="payNow">—</strong><small id="payTime"></small></div>
+            <div>MAX 달성 시<strong id="payMax">—</strong><small id="payMaxTime"></small></div>
+          </div>
+          <form id="payForm" hidden>
+            <div class="pay-fields">
+              <label>시급 (원)<input id="payRate" type="number" inputmode="numeric" required min="1" max="999999999" step="1" placeholder="시급 입력"></label>
+              <label>고정 시간외근무 (시간)<input id="payFixed" type="number" inputmode="decimal" required min="0" max="744" step="0.01" value="14.5"></label>
+              <label>수당 배율<input id="payFactor" type="number" inputmode="decimal" required min="0.01" max="100" step="0.01" value="1.5"></label>
+            </div>
+            <p>고정 시간을 넘긴 분부터 계산합니다. 설정은 모든 월에 적용되며 GitHub 연결 시 시급도 동기화됩니다.</p>
+            <div class="pay-actions"><button type="button" class="button secondary compact" id="payCancel">취소</button><button class="button primary compact" type="submit">저장</button></div>
+          </form>
+        </section>
       </section>
 
       <section class="panel input-panel" aria-labelledby="input-title">
@@ -240,6 +256,7 @@
         <div id="forecastBox" class="forecast-box hidden">
           <div class="forecast-title">이 계산값을 월간 초과근무에 반영하면</div>
           <div class="result-row"><span>예상 누적 초과근무</span><strong id="forecastAccumulated"></strong></div>
+          <div class="result-row pay-change"><span>예상 야근비 증감</span><strong id="payChange">—</strong></div>
           <div class="result-row"><span>MAX까지 남은 초과근무</span><strong id="forecastRemaining"></strong></div>
           <div class="result-row"><span>해당일 이후 남은 평일 평균</span><strong id="forecastDailyAverage"></strong></div>
         </div>
@@ -278,7 +295,7 @@
 
   <script>
     const appScript = document.createElement("script");
-    appScript.src = `app.js?v=3.19.1&cb=${encodeURIComponent(window.__APP_CACHE_BUST__)}`;
+    appScript.src = `app.js?v=3.20.0&cb=${encodeURIComponent(window.__APP_CACHE_BUST__)}`;
     document.body.appendChild(appScript);
   </script>
 </body>

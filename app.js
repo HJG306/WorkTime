@@ -1,6 +1,6 @@
 "use strict";
 
-const APP_VERSION = "v3.19.1";
+const APP_VERSION = "v3.20.0";
 const TARGET_WORK_MIN = 480;
 
 // 버전이 올라가도 데이터가 유지되도록 localStorage key는 버전과 분리합니다.
@@ -305,6 +305,7 @@ function loadSettings() {
     const data = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
     return {
       excluded_minutes: Math.max(0, Math.trunc(Number(data.excluded_minutes || 0))),
+      ...(data.overtime_pay ? {overtime_pay:data.overtime_pay} : {}),
       months: data.months && typeof data.months === "object" ? data.months : {}
     };
   } catch {
@@ -728,6 +729,57 @@ function calculate(quiet = false) {
   }
 }
 
+function payConfig() {
+  return loadSettings().overtime_pay || {rate:0, fixed:870, factor:1.5};
+}
+function payAmount(minutes, cfg) {
+  const paid = Math.max(0, minutes - cfg.fixed);
+  return Math.round(paid * cfg.rate * Math.round(cfg.factor * 100) / 6000);
+}
+function won(value) {
+  return value.toLocaleString("ko-KR") + "원";
+}
+function renderPay(current, target) {
+  const cfg = payConfig();
+  $("payToggle").textContent = cfg.rate ? "수당 설정" : "시급 설정";
+  for (const [minutes, amount, time] of [[current,"payNow","payTime"],[target,"payMax","payMaxTime"]]) {
+    $(amount).textContent = cfg.rate ? won(payAmount(minutes,cfg)) : "—";
+    $(time).textContent = "지급 대상 " + formatDuration(Math.max(0,minutes-cfg.fixed));
+  }
+}
+function renderPayChange(month, forecast) {
+  const cfg = payConfig();
+  const diff = payAmount(forecast,cfg) - payAmount(getAdjustedCurrentOvertime(month),cfg);
+  $("payChange").textContent = cfg.rate ? (diff > 0 ? "+" : "") + won(diff) : "시급 미설정";
+}
+function togglePay(open) {
+  $("payForm").hidden = !open;
+  $("payToggle").setAttribute("aria-expanded",String(open));
+  if (!open) { $("payToggle").focus(); return; }
+  const cfg = payConfig();
+  $("payRate").value = cfg.rate || "";
+  $("payFixed").value = Number((cfg.fixed/60).toFixed(2));
+  $("payFactor").value = cfg.factor;
+  $("payRate").focus();
+}
+$("payToggle").onclick = () => togglePay($("payForm").hidden);
+$("payCancel").onclick = () => togglePay(false);
+$("payForm").addEventListener("keydown", e => {
+  if(e.key==="Escape"){ e.stopPropagation(); e.preventDefault(); togglePay(false); }
+});
+$("payForm").onsubmit = e => {
+  e.preventDefault();
+  const settings = loadSettings();
+  settings.overtime_pay = {rate:Number($("payRate").value), fixed:Math.round(Number($("payFixed").value)*60), factor:Number($("payFactor").value)};
+  saveSettings(settings);
+  if (JSON.stringify(loadSettings().overtime_pay)!==JSON.stringify(settings.overtime_pay)) {
+    showToast("수당 설정을 저장하지 못했습니다.",true); return;
+  }
+  togglePay(false);
+  renderMonthDashboard();
+  renderForecast();
+};
+
 function renderForecast() {
   const calc = lastCalculation;
   if (!calc) {
@@ -737,6 +789,7 @@ function renderForecast() {
 
   const month = calc.date.slice(0, 7);
   const forecastOvertime = getForecastOvertime(calc);
+  renderPayChange(month,forecastOvertime);
   const targetOvertime = getTargetOvertimeMinutes(month, calc);
   const remaining = targetOvertime - forecastOvertime;
   const days = getRemainingWorkdays(month, { afterSelectedDate: true, selectedDate: calc.date });
@@ -858,6 +911,7 @@ function renderMonthDashboard() {
   const targetOvertime = maxMinutes - requiredMinutes;
   const familyDayAdjustment = config.family_day_used ? -TARGET_WORK_MIN : 0;
   const current = config.current_overtime_minutes + familyDayAdjustment;
+  renderPay(current,targetOvertime);
   const remaining = targetOvertime - current;
   const rawRemainingWeekdays = getRemainingWeekdaysRaw(month);
   const recordedRemainingWeekdays = getRecordedRemainingWeekdays(month);
@@ -1300,7 +1354,7 @@ async function syncRun(){
   const remoteChanged=!!file&&(!known||meta.sha!==file.sha);
   let pull=false;
   if(remoteChanged){if(!localChanged||JSON.stringify(remote)===serialized)pull=true;
-   else if(!known&&Object.keys(local.records).length===0&&Object.keys(local.settings.months||{}).length===0)pull=true;
+   else if(!known&&!local.settings.overtime_pay&&Object.keys(local.records).length===0&&Object.keys(local.settings.months||{}).length===0)pull=true;
    else {const choice=prompt("로컬과 GitHub 데이터가 다릅니다. GitHub 데이터를 사용하려면 LOAD, 현재 로컬 데이터로 덮어쓰려면 SAVE를 입력하세요. 취소하면 변경하지 않습니다."); if(choice==="LOAD")pull=true;else if(choice!=="SAVE"){syncStatus("충돌 · 동기화 보류");return;}}}
   if(pull){localStorage.setItem(SETTINGS_KEY,JSON.stringify(remote.settings));localStorage.setItem(RECORDS_KEY,JSON.stringify(remote.records));loadMonthConfigIntoInputs();renderMonthDashboard();renderRecords();renderForecast();}
   let sha=file?.sha;
