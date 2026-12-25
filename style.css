@@ -495,70 +495,6 @@ th, td { padding: 7px 8px; }
   .app-title-wrap h1 { font-size: 21px; }
 }
 
-/* v3.19.2 mobile layout; desktop and calculation logic unchanged */
-@media (max-width: 620px) {
- body { min-width: 0; }
- .app-shell { padding: 0; grid-template-columns: minmax(0,1fr); }
- .app-card { width: 100%; min-width: 0; padding: 14px 10px 24px; border-radius: 0; }
- .panel { min-width: 0; padding: 12px; }
- .compact-app-header { gap: 8px; }
- .sync-action { min-height: 44px; }
- .sync-action.sync-settings { width: 44px; }
- .sync-tools { width: auto; }
- .header-month-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
- .header-summary-item { min-width: 0; }
- .header-summary-item strong { font-size: 18px; }
- .compact-month-head { flex-direction: column; align-items: stretch; gap: 8px; }
- .target-overtime-compact { align-self: stretch; justify-content: space-between; padding: 8px; }
- .month-settings.four-cols { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
- .remaining-days-control { grid-template-columns: minmax(0,1fr); gap: 4px; }
- .remaining-weekdays-badge { justify-self: start; }
- .current-overtime-field input { max-width: none; }
- .setting-field input, .form-row input:not([type=checkbox]), .form-row select, .day-note-field input, .sync-field input { height: 44px; font-size: 16px; }
- .dashboard-grid.overtime-grid.primary-overtime-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
- .primary-overtime-grid .metric-card:last-child { grid-column: 1/-1; }
- .metric-card strong { white-space: normal; overflow: visible; font-size: 18px; }
- .metric-card span, .metric-card small { font-size: 11px; }
- .day-input-title-row { flex-direction: column; }
- .day-note-field { flex: none; width: 100%; }
- .form-row { grid-template-columns: minmax(0,1fr) auto; gap: 5px 8px; margin: 12px 0; }
- .form-row > label:first-child { grid-column: 1/-1; }
- .form-row > input, .form-row > select, .form-row > .input-with-unit { grid-column: 1; }
- .form-row > input:last-of-type:not(:has(~button)):not(:has(~label)), .form-row > .input-with-unit { grid-column: 1/-1; }
- .form-row > .button { width: auto; min-height: 44px; }
- .form-row > label.hint { font-size: 11px; min-height: 44px; }
- .action-row { display: grid; grid-template-columns: 1fr 1fr; }
- .action-row .button { min-height: 46px; padding: 0 8px; }
- #saveDayButton { grid-column: 2; grid-row: 1; }
- #clearButton { grid-column: 1/-1; }
- .history-actions { width: 100%; }
- .history-actions .button { min-height: 40px; flex: 1; }
- .overtime-table-wrap { border: 0; overflow: visible; }
- .overtime-table, .overtime-table tbody { display: block; min-width: 0; width: 100%; background: transparent; }
- .overtime-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
- .overtime-table tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 9px; background: white; }
- .overtime-table tr.past-record { background: #eef1f5; }
- #recordsBody tr td { background: transparent; border: 0; padding: 0; text-align: left; white-space: normal; min-width: 0; }
- #recordsBody tr.past-record td, #recordsBody tr.past-record:hover td { background: transparent; }
- .overtime-table td::before { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
- .overtime-table td:nth-child(1) { display: flex; align-items: center; gap: 8px; }
- .overtime-table td:nth-child(1)::before { content: "제외"; margin: 0; }
- .overtime-table td:nth-child(2) { grid-column: 1; grid-row: 1; font-weight: 700; font-size: 14px; align-self: center; }
- .overtime-table td:nth-child(1) { grid-column: 2; grid-row: 1; justify-content: flex-end; min-height: 32px; }
- .overtime-table td:nth-child(3)::before { content: "입문시간"; }
- .overtime-table td:nth-child(4)::before { content: "출문시간"; }
- .overtime-table td:nth-child(5)::before { content: "제외시간(분)"; }
- .overtime-table td:nth-child(6)::before { content: "근태반영"; }
- .overtime-table td:nth-child(7)::before { content: "초과/부족 근무시간"; }
- .overtime-table td:nth-child(8)::before { content: "하루 반영 근무시간"; }
- .overtime-table td:nth-child(7), .overtime-table td:nth-child(8) { font-size: 15px; font-weight: 700; }
- .overtime-table td:nth-child(9) { grid-column: 1/-1; display: flex; gap: 6px; border-top: 1px solid var(--line) !important; padding-top: 6px !important; }
- .overtime-table .record-input { width: 100%; height: 40px; font-size: 16px; }
- .overtime-table .table-button { flex: 1; min-height: 42px; font-size: 13px; }
- .sync-dialog { max-height: calc(100dvh - 24px); overflow-y: auto; }
- .sync-dialog-actions button { min-height: 44px; }
-}
-
 /* v3.20.0 */
 .pay {margin-top:12px;border-top:1px solid #e8edf3;padding-top:8px;font-size:13px}
 .pay-head,.pay-actions {display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -583,4 +519,107 @@ th, td { padding: 7px 8px; }
  .pay-fields label:first-child {grid-column:1/-1}
  .pay-fields input {height:44px;font-size:16px}
  .pay-actions .button,#payToggle {min-height:42px}
+}
+
+/* Compact phone view using the same controls and data as desktop */
+.phone-only {display:none}
+.record-actions {display:inline}
+.app-shell {grid-template-columns:minmax(0,1fr)}
+.app-card {min-width:0}
+@media(max-width:740px){
+ .wide-only {display:none}
+ .phone-only {display:inline}
+ .app-shell {padding:0}
+ .app-card {padding:12px 9px 24px;border:0;border-radius:0;box-shadow:none}
+ .panel {padding:10px;min-width:0}
+ .compact-app-header {gap:6px;align-items:center;margin-bottom:9px}
+ .app-title-wrap h1 {font-size:20px}
+ .sync-tools {width:116px}
+ .sync-action,.sync-action.sync-settings {min-height:36px}
+ .sync-action.sync-settings {width:36px}
+ .header-month-summary {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .header-summary-item {display:flex;align-items:center;justify-content:space-between;min-width:0;gap:3px}
+ .header-summary-item small {display:none}
+ .header-summary-item strong {font-size:14px}
+ .header-summary-item span {font-size:11px}
+ .panel h2 {font-size:14px;margin:0}
+ .compact-month-head,.day-input-title-row {align-items:center;gap:6px}
+ .compact-month-head .section-note,.day-input-title-row .section-note {display:none}
+ .target-overtime-compact {display:grid;gap:1px;text-align:right;padding:4px 6px}
+ .target-overtime-compact strong {font-size:13px}
+ .month-option-row.compact-option-row.family-day-top-row {gap:6px;max-width:100%;flex-wrap:wrap}
+ .family-day-date {height:32px}
+ .month-settings.four-cols {grid-template-columns:minmax(0,1.55fr) minmax(0,.82fr) minmax(0,1.1fr) minmax(0,.72fr);gap:5px;position:relative}
+ .setting-field label {font-size:10px;white-space:nowrap}
+ .setting-field input {font-size:13px;padding:0 4px;height:35px;max-width:100%}
+ #monthPicker {font-size:12px}
+ .input-with-unit {gap:3px}
+ .remaining-days-control {display:contents}
+ .remaining-days-field {display:contents}
+ .remaining-days-field label {grid-column:4;grid-row:1;align-self:start}
+ .remaining-days-control .input-with-unit {grid-column:4;grid-row:1;align-self:end}
+ .month-settings.four-cols>div:nth-child(-n+3) {grid-row:1}
+ .remaining-weekdays-badge {grid-column:1/-1;justify-self:start;white-space:normal;font-size:10px;line-height:1.5}
+ .settings-help {display:none}
+ .dashboard-grid.overtime-grid.primary-overtime-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px}
+ .dashboard-grid.overtime-grid.primary-overtime-grid .metric-card.accent {grid-column:auto}
+ .metric-card {padding:8px 5px}
+ .metric-card span {font-size:10px;letter-spacing:-.04em}
+ .metric-card strong {font-size:clamp(12px,3.55vw,16px);white-space:normal;overflow:visible;word-break:keep-all;line-height:1.4}
+ .metric-card small {line-height:1.4;word-break:keep-all}
+ .pay {margin-top:9px;padding-top:3px}
+ #payToggle {min-height:34px}
+ .day-note-field {flex:0 1 47%;display:flex;align-items:center;gap:5px}
+ .day-note-field label {white-space:nowrap}
+ .day-note-field input {padding:0 5px;font-size:13px}
+ .form-row {grid-template-columns:72px minmax(0,1fr) 98px;gap:5px;margin:6px 0}
+ .form-row label {font-size:11px}
+ .form-row input:not([type=checkbox]),.form-row select {padding:0 5px;font-size:14px;height:37px}
+ .form-row .button {min-height:37px;padding:0 4px}
+ .form-row label.hint {justify-content:center;font-size:10px;min-height:37px}
+ .form-row span.hint {display:none}
+ #entryTime,#excludedMinutes,#customAttendanceRow .input-with-unit {grid-column:2/-1}
+ .input-help {line-height:1.5}
+ .action-row {display:grid;grid-template-columns:auto 1fr auto;gap:6px}
+ .action-row .button {padding:0 10px;min-height:41px}
+ .history-head {flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px}
+ .history-actions {gap:4px}
+ .history-actions .button {padding:0 6px;font-size:10px;min-height:34px}
+ .overtime-table-wrap {overflow:visible;border-radius:7px}
+ .overtime-table,.overtime-table thead,.overtime-table tbody {display:block;min-width:0;width:100%}
+ .overtime-table tr {display:grid;grid-template-columns:34px minmax(0,1.15fr) repeat(2,minmax(0,1fr)) 42px;align-items:center;border-bottom:1px solid var(--line)}
+ .overtime-table tr:last-child {border-bottom:none}
+ .overtime-table thead tr {background:#f6f8fa}
+ .overtime-table tr>* {position:static;min-width:0;width:auto!important;white-space:normal;overflow-wrap:anywhere;word-break:keep-all;padding:6px 1px;border:0;font-size:11px;background:transparent!important}
+ .overtime-table tr>:is(:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(6)),.record-actions {display:none}
+ #recordsBody tr.past-record {background:#eef1f5}
+ #recordsBody tr.editing {background:#f2f7ff}
+ .record-expand {padding:0;width:100%;min-height:36px;background:none;border:0;font-size:11px;color:var(--primary-hover)}
+ .overtime-table td:nth-child(9) {display:contents}
+ .overtime-table tr.editing {grid-template-columns:repeat(24,minmax(0,1fr))}
+ .editing td:first-child {grid-column:1/4}
+ .editing td:nth-child(2) {grid-column:4/10}
+ .editing td:nth-child(7) {grid-column:10/16}
+ .editing td:nth-child(8) {grid-column:16/22}
+ .editing .record-expand {grid-column:22/-1}
+ .overtime-table tr.editing td:is(:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(6)) {display:block;grid-row:2;padding:3px}
+ .editing td:nth-child(3) {grid-column:1/7}
+ .editing td:nth-child(4) {grid-column:7/13}
+ .editing td:nth-child(5) {grid-column:13/18}
+ .editing td:nth-child(6) {grid-column:18/-1}
+ .editing .record-actions {display:flex;grid-row:3;grid-column:1/-1;justify-content:space-around}
+ .editing .table-button {padding:0 3px;min-height:39px;font-size:12px}
+ .field-caption {display:block;margin-bottom:3px;color:#54647b}
+ .overtime-table .record-input {width:100%;height:36px;font-size:13px}
+ .sync-dialog {max-height:90dvh;overflow-y:auto}
+ .sync-field input {height:42px;font-size:16px}
+ .sync-dialog-actions button {min-height:40px}
+}
+@media(max-width:370px){
+ .month-settings.four-cols {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .month-settings.four-cols>div:nth-child(3) {grid-row:2}
+ .remaining-days-field label,.remaining-days-control .input-with-unit {grid-column:2;grid-row:2}
+ .form-row {grid-template-columns:60px minmax(0,1fr) 92px}
+ .form-row #workDate {font-size:12px}
+ .panel {padding:8px}
 }

@@ -7,7 +7,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>근무시간 계산기 v3.20.0</title>
+  <title>근무시간 계산기 v3.20.1</title>
 
   <script>
     (() => {
@@ -32,7 +32,7 @@
   <link id="appStylesheet" rel="stylesheet" />
   <script>
     document.getElementById("appStylesheet").href =
-      `style.css?v=3.20.0&cb=${encodeURIComponent(window.__APP_CACHE_BUST__)}`;
+      `style.css?v=3.20.1&cb=${encodeURIComponent(window.__APP_CACHE_BUST__)}`;
   </script>
   <style>
     #recordsBody tr.past-record td { background-color: #eef1f5; }
@@ -46,7 +46,7 @@
       <header class="app-header compact-app-header">
         <div class="app-title-wrap">
           <h1 id="app-title">근무시간 계산기</h1>
-          <p class="subline"><span id="todayLabel"></span><span class="dot">·</span>v3.20.0 Web</p>
+          <p class="subline"><span id="todayLabel"></span><span class="dot">·</span>v3.20.1 Web</p>
         </div>
         <div class="header-month-summary" aria-label="월간 기준 요약">
           <div class="header-summary-item">
@@ -116,15 +116,15 @@
             <input id="monthPicker" type="month" />
           </div>
           <div class="setting-field">
-            <label for="workingDays">월 워킹데이</label>
+            <label for="workingDays"><span class="wide-only">월 </span>워킹데이</label>
             <div class="input-with-unit"><input id="workingDays" type="number" min="0" max="31" step="1" inputmode="numeric" /><span>일</span></div>
           </div>
           <div class="setting-field current-overtime-field">
-            <label for="currentOvertime">현재까지 초과근무</label>
+            <label for="currentOvertime">현재<span class="wide-only">까지</span> 초과근무</label>
             <input id="currentOvertime" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 12:30 / -2:00" />
           </div>
           <div class="setting-field remaining-days-field">
-            <label for="excludedWorkdays">남은 평일 중 제외일</label>
+            <label for="excludedWorkdays"><span class="wide-only">남은 평일 중 </span>제외일</label>
             <div class="remaining-days-control">
               <div class="input-with-unit"><input id="excludedWorkdays" type="number" min="0" step="1" inputmode="numeric" value="0" /><span>일</span></div>
               <span id="remainingWeekdaysBadge" class="remaining-weekdays-badge">남은 평일 -일</span>
@@ -276,7 +276,7 @@
         <div class="table-wrap overtime-table-wrap">
           <table class="overtime-table">
             <thead>
-              <tr><th style="width:42px">제외</th><th>날짜</th><th>입문시간</th><th>출문시간</th><th>제외시간(분)</th><th>근태반영(시간)</th><th>초과/부족 근무시간</th><th>하루 반영 근무시간</th><th>관리</th></tr>
+              <tr><th style="width:42px">제외</th><th>날짜</th><th>입문시간</th><th>출문시간</th><th>제외시간(분)</th><th>근태반영(시간)</th><th>초과/부족<span class="wide-only"> 근무시간</span></th><th><span class="wide-only">하루 반영 </span>근무시간</th><th>관리</th></tr>
             </thead>
             <tbody id="recordsBody"></tbody>
           </table>
@@ -295,7 +295,7 @@
 
   <script>
     const appScript = document.createElement("script");
-    appScript.src = `app.js?v=3.20.0&cb=${encodeURIComponent(window.__APP_CACHE_BUST__)}`;
+    appScript.src = `app.js?v=3.20.1&cb=${encodeURIComponent(window.__APP_CACHE_BUST__)}`;
     document.body.appendChild(appScript);
   </script>
 </body>

@@ -1,6 +1,6 @@
 "use strict";
 
-const APP_VERSION = "v3.20.0";
+const APP_VERSION = "v3.20.1";
 const TARGET_WORK_MIN = 480;
 
 // 버전이 올라가도 데이터가 유지되도록 localStorage key는 버전과 분리합니다.
@@ -1043,7 +1043,14 @@ function renderRecords() {
     exclusion.setAttribute("aria-label", `${row.date} 월 초과근무 제외`);
     exclusion.addEventListener("change", () => toggleRecordExclusion(row.date, exclusion.checked));
     exclusionCell.appendChild(exclusion);
-    addCell(formatRecordDate(row));
+    const dateCell = addCell("");
+    const fullDate = document.createElement("span");
+    fullDate.className = "wide-only";
+    fullDate.textContent = formatRecordDate(row);
+    const shortDate = document.createElement("span");
+    shortDate.className = "phone-only";
+    shortDate.textContent = fullDate.textContent.slice(5).replace("-", "/");
+    dateCell.append(fullDate, shortDate);
     const fields = [
       ["입문시간", row.entry || "", "08:30"],
       ["출문시간", row.exit || "", "17:30"],
@@ -1106,7 +1113,27 @@ function renderRecords() {
     loadButton.textContent = "불러오기";
     loadButton.addEventListener("click", () => loadRecordIntoForm(row.date));
 
-    actionTd.append(editButton, loadButton, deleteButton);
+    const expand = document.createElement("button");
+    expand.type = "button";
+    expand.className = "phone-only record-expand";
+    expand.textContent = "편집";
+    expand.setAttribute("aria-label", row.date + " 기록 편집");
+    expand.setAttribute("aria-expanded","false");
+    expand.onclick = () => {
+      const open = tr.classList.toggle("editing");
+      expand.setAttribute("aria-expanded",String(open));
+      expand.textContent = open ? "닫기" : "편집";
+    };
+    const buttons = document.createElement("div");
+    buttons.className = "record-actions";
+    buttons.append(editButton,loadButton,deleteButton);
+    actionTd.append(expand,buttons);
+    [fields[0],fields[1],fields[2],attendanceSelect].forEach((field,i)=>{
+      const label = document.createElement("span");
+      label.className = "phone-only field-caption";
+      label.textContent = ["입문","출문","제외(분)","근태"][i];
+      field.parentNode.prepend(label);
+    });
     tr.appendChild(actionTd);
     recordsBody.appendChild(tr);
   });
@@ -1324,7 +1351,7 @@ function init() {
     calculate(true);
   }
 
-  entryTime.focus();
+  if (!window.matchMedia("(max-width: 740px)").matches) entryTime.focus();
 }
 
 const SYNC_KEY = "worktime_github_config";
