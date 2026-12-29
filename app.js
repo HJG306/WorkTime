@@ -1,6 +1,6 @@
 "use strict";
 
-const APP_VERSION = "v3.20.1";
+const APP_VERSION = "v3.20.3";
 const TARGET_WORK_MIN = 480;
 
 // 버전이 올라가도 데이터가 유지되도록 localStorage key는 버전과 분리합니다.
@@ -1315,7 +1315,7 @@ function init() {
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && ! $("syncDialog").open) {
+    if (event.key === "Escape" && ! $("syncDialog").open && ! $("syncConflict").open) {
       event.preventDefault();
       clearForm();
       showToast("하루 예상 근무시간을 초기화했습니다.");
@@ -1363,8 +1363,28 @@ function syncStatus(msg){const status=$("syncStatus");status.textContent=msg;sta
 function syncChanged(){if(!syncReady)return; syncRevision++; clearTimeout(syncTimer); if(syncRead(SYNC_KEY).token){syncStatus("로컬 저장 · 동기화 대기");syncTimer=setTimeout(syncRun,900);}}
 function syncEncode(value){return btoa(Array.from(new TextEncoder().encode(JSON.stringify(value)),b=>String.fromCharCode(b)).join(""));}
 function syncDecode(value){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(value),c=>c.charCodeAt(0))));}
+let syncDeferred=false;
+function conflictSummary(data){
+ const dates=Object.keys(data.records).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+ return `기록 ${dates.length}건 · 최근 기록 ${dates.at(-1)||"없음"}`;
+}
+function syncChoose(local,remote){
+ const dialog=$("syncConflict");
+ $("conflictLocal").textContent=conflictSummary(local);
+ $("conflictRemote").textContent=conflictSummary(remote);
+ return new Promise(resolve=>{
+  let choice=null;
+  const finish=()=>{dialog.removeEventListener("close",finish);resolve(choice);};
+  dialog.addEventListener("close",finish);
+  for(const [id,value,message] of [["conflictSave","SAVE","GitHub 데이터를 브라우저 데이터로 덮어쓸까요?"],["conflictLoad","LOAD","브라우저 데이터를 GitHub 데이터로 덮어쓸까요?"]]){
+   $(id).onclick=()=>{if(confirm(message)){choice=value;dialog.close();}};
+  }
+  $("conflictCancel").onclick=()=>dialog.close();
+  dialog.showModal(); $("conflictCancel").focus();
+ });
+}
 async function syncRun(){
- const cfg=syncRead(SYNC_KEY); if(!cfg.token||syncBusy)return;
+ const cfg=syncRead(SYNC_KEY); if(!cfg.token||syncBusy||syncDeferred)return;
  syncBusy=true; syncStatus("동기화 중…");
  const url="https://api.github.com/repos/"+cfg.repo.split("/").map(encodeURIComponent).join("/")+"/contents/worktime-data.json";
  const headers={Authorization:"Bearer "+cfg.token,Accept:"application/vnd.github+json","Content-Type":"application/json"};
@@ -1382,7 +1402,9 @@ async function syncRun(){
   let pull=false;
   if(remoteChanged){if(!localChanged||JSON.stringify(remote)===serialized)pull=true;
    else if(!known&&!local.settings.overtime_pay&&Object.keys(local.records).length===0&&Object.keys(local.settings.months||{}).length===0)pull=true;
-   else {const choice=prompt("로컬과 GitHub 데이터가 다릅니다. GitHub 데이터를 사용하려면 LOAD, 현재 로컬 데이터로 덮어쓰려면 SAVE를 입력하세요. 취소하면 변경하지 않습니다."); if(choice==="LOAD")pull=true;else if(choice!=="SAVE"){syncStatus("충돌 · 동기화 보류");return;}}}
+   else {const choice=await syncChoose(local,remote);
+    if(JSON.stringify(syncSnapshot())!==serialized){syncDeferred=true;syncStatus("충돌 · 데이터 변경됨, 다시 동기화하세요");return;}
+    if(choice==="LOAD")pull=true;else if(choice!=="SAVE"){syncDeferred=true;syncStatus("충돌 · 동기화 보류");return;}}}
   if(pull){localStorage.setItem(SETTINGS_KEY,JSON.stringify(remote.settings));localStorage.setItem(RECORDS_KEY,JSON.stringify(remote.records));loadMonthConfigIntoInputs();renderMonthDashboard();renderRecords();renderForecast();}
   let sha=file?.sha;
   const snapshot=JSON.stringify(syncSnapshot()), rev=syncRevision;
@@ -1395,8 +1417,8 @@ init();
 syncReady=true;
 $("syncConfig").onclick=()=>{const c=syncRead(SYNC_KEY);$("syncRepo").value=c.repo||"";$("syncToken").value=c.token||"";$("syncDialog").showModal();};
 $("syncClose").onclick=()=>$("syncDialog").close();
-$("syncConnect").onclick=()=>{if(syncBusy)return;const repo=$("syncRepo").value.trim(),token=$("syncToken").value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){alert("저장소와 PAT를 확인하세요.");return;}localStorage.setItem(SYNC_KEY,JSON.stringify({repo,token}));$("syncDialog").close();syncRun();};
+$("syncConnect").onclick=()=>{if(syncBusy)return;const repo=$("syncRepo").value.trim(),token=$("syncToken").value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){alert("저장소와 PAT를 확인하세요.");return;}localStorage.setItem(SYNC_KEY,JSON.stringify({repo,token}));$("syncDialog").close();syncDeferred=false;syncRun();};
 $("syncDisconnect").onclick=()=>{if(syncBusy)return;localStorage.removeItem(SYNC_KEY);localStorage.removeItem(SYNC_META);clearTimeout(syncTimer);$("syncToken").value="";$("syncDialog").close();syncStatus("로컬 저장");};
-$("syncNow").onclick=()=>{if(!syncRead(SYNC_KEY).token){$("syncConfig").click();return;}syncRun();};
+$("syncNow").onclick=()=>{if(!syncRead(SYNC_KEY).token){$("syncConfig").click();return;}syncDeferred=false;syncRun();};
 window.addEventListener("online",syncRun);window.addEventListener("focus",syncRun);document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncRun();});syncRun();
 
