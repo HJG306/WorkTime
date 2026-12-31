@@ -3,18 +3,26 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#f4f7fb" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#101722" media="(prefers-color-scheme: dark)" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>근무시간 계산기</title>
   <meta name="apple-mobile-web-app-title" content="근무시간 계산기" />
   <meta name="application-name" content="근무시간 계산기" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon.png?v=3.20.3" />
-  <link rel="apple-touch-icon" href="icon.png?v=3.20.3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon.png?v=3.20.4" />
+  <link rel="apple-touch-icon" href="icon.png?v=3.20.4" />
 
+  <style>
+    html { background: #f4f7fb; }
+    html.app-loading .app-shell, html.app-refreshing body { visibility: hidden; }
+    @media (prefers-color-scheme: dark) { html { background: #101722; } }
+  </style>
   <script>
     (() => {
+      document.documentElement.classList.add("app-loading");
       const CACHE_KEY = "__fresh";
       const isWeb = location.protocol === "http:" || location.protocol === "https:";
       const url = new URL(location.href);
@@ -22,6 +30,7 @@
         const freshValue = Date.now().toString();
         window.__APP_CACHE_BUST__ = freshValue;
         url.searchParams.set(CACHE_KEY, freshValue);
+        document.documentElement.classList.add("app-refreshing");
         location.replace(url.toString());
         return;
       }
@@ -33,16 +42,7 @@
     })();
   </script>
 
-  <link id="appStylesheet" rel="stylesheet" />
-  <script>
-    document.getElementById("appStylesheet").href =
-      `style.css?v=3.20.3&cb=${encodeURIComponent(window.__APP_CACHE_BUST__)}`;
-  </script>
-  <style>
-    #recordsBody tr.past-record td { background-color: #eef1f5; }
-    #recordsBody tr.past-record:hover td { background-color: #e8edf3; }
-    #recordsBody tr.past-record .record-input:not(:focus) { background-color: #f3f5f8; }
-  </style>
+  <link id="appStylesheet" rel="stylesheet" href="style.css?v=3.20.4" />
 </head>
 <body>
   <main class="app-shell">
@@ -50,10 +50,10 @@
       <header class="app-header compact-app-header">
         <div class="app-title-wrap">
           <h1 id="app-title">근무시간 계산기</h1>
-          <p class="subline"><span id="todayLabel"></span><span class="dot">·</span>v3.20.3 Web</p>
-          <a class="work-status-link" href="https://ghrp.kr.sec.samsung.net/shcm/main/openpage?encMenuId=9d479b8e4387b13b48dc2278ea79d2118815e366ec9a7a0e7d3307c555784180&amp;" target="_blank" rel="noopener noreferrer">근무시간현황 ↗</a>
+          <p class="subline"><span id="todayLabel"></span><span class="dot">·</span>v3.20.4 Web</p>
         </div>
         <div class="header-month-summary" aria-label="월간 기준 요약">
+          <a class="work-status-link" href="https://ghrp.kr.sec.samsung.net/shcm/main/openpage?encMenuId=9d479b8e4387b13b48dc2278ea79d2118815e366ec9a7a0e7d3307c555784180&amp;" target="_blank" rel="noopener noreferrer">근무시간현황 ↗</a>
           <div class="header-summary-item">
             <span>월 MAX</span>
             <strong id="monthMax">-</strong>
@@ -305,10 +305,8 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script>
-    const appScript = document.createElement("script");
-    appScript.src = `app.js?v=3.20.3&cb=${encodeURIComponent(window.__APP_CACHE_BUST__)}`;
-    document.body.appendChild(appScript);
-  </script>
+  <script src="app.js?v=3.20.4"
+    onload="document.documentElement.classList.remove('app-loading')"
+    onerror="document.documentElement.classList.remove('app-loading'); document.getElementById('toast').textContent='프로그램을 불러오지 못했습니다. 새로고침해 주세요.'; document.getElementById('toast').classList.add('show','error')"></script>
 </body>
 </html>

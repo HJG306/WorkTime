@@ -1,6 +1,6 @@
 "use strict";
 
-const APP_VERSION = "v3.20.3";
+const APP_VERSION = "v3.20.4";
 const TARGET_WORK_MIN = 480;
 
 // 버전이 올라가도 데이터가 유지되도록 localStorage key는 버전과 분리합니다.
@@ -1028,6 +1028,7 @@ function renderRecords() {
   const today = localDateString();
   [...rows].reverse().forEach((row) => {
     const tr = document.createElement("tr");
+    tr.dataset.recordDate = row.date;
     tr.classList.toggle("past-record", row.date < today);
     const addCell = (value) => {
       const td = document.createElement("td");
@@ -1326,6 +1327,10 @@ function init() {
   syncFamilyDayUi();
 
   const refreshDateAwareDashboard = () => {
+    const today = localDateString();
+    for (const tr of recordsBody.querySelectorAll("tr[data-record-date]")) {
+      tr.classList.toggle("past-record", tr.dataset.recordDate < today);
+    }
     renderMonthDashboard();
     renderForecast();
   };

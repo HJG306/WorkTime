@@ -592,8 +592,6 @@ th, td { padding: 7px 8px; }
  .overtime-table thead tr {background:#f6f8fa}
  .overtime-table tr>* {position:static;min-width:0;width:auto!important;white-space:normal;overflow-wrap:anywhere;word-break:keep-all;padding:6px 1px;border:0;font-size:11px;background:transparent!important}
  .overtime-table tr>:is(:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(6)),.record-actions {display:none}
- #recordsBody tr.past-record {background:#eef1f5}
- #recordsBody tr.editing {background:#f2f7ff}
  .record-expand {padding:0;width:100%;min-height:36px;background:none;border:0;font-size:11px;color:var(--primary-hover)}
  .overtime-table td:nth-child(9) {display:contents}
  .overtime-table tr.editing {grid-template-columns:repeat(24,minmax(0,1fr))}
@@ -632,3 +630,80 @@ th, td { padding: 7px 8px; }
 .conflict-choice small {color:var(--muted);font-size:12px}
 #syncConflict .sync-dialog-actions {margin-top:12px}
 @media(max-width:740px){.work-status-link{min-height:32px}.conflict-choice{min-height:72px}}
+
+/* v3.20.4 — stable startup, header shortcut and accessible past-date styling */
+:root {
+  color-scheme: light;
+  --past-row: #eef1f5;
+  --past-hover: #e8edf3;
+  --past-input: #f3f5f8;
+  --past-marker: #8393a8;
+  --record-editing: #f2f7ff;
+}
+@media(min-width:741px) {
+  html { scrollbar-gutter: stable both-edges; }
+}
+.header-month-summary {
+  grid-template-columns: auto repeat(2,minmax(105px,1fr));
+  align-items: center;
+}
+.header-month-summary .work-status-link {margin:0;justify-content:center;align-self:center}
+#recordsBody tr.past-record {background:var(--past-row)}
+#recordsBody tr.past-record td {background-color:var(--past-row)}
+#recordsBody tr.past-record:hover td {background-color:var(--past-hover)}
+#recordsBody tr.past-record td:first-child {box-shadow:inset 3px 0 var(--past-marker)}
+#recordsBody tr.past-record .record-input:not(:focus) {background-color:var(--past-input)}
+@media(max-width:740px) {
+  .header-month-summary {grid-template-columns:auto minmax(0,0.9fr) minmax(0,1.1fr);gap:6px}
+  .header-month-summary .work-status-link {min-height:32px;padding:0 5px;font-size:10px}
+  .header-month-summary .header-summary-item {min-width:0;flex-wrap:wrap;gap:1px 4px}
+  .header-month-summary .header-summary-item span {font-size:10px;white-space:nowrap}
+  .header-month-summary .header-summary-item strong {font-size:13px}
+  #recordsBody tr.past-record {box-shadow:inset 3px 0 var(--past-marker)}
+  #recordsBody tr.past-record td:first-child {box-shadow:none}
+  #recordsBody tr.editing {background:var(--record-editing)}
+  #recordsBody tr.past-record.editing {background:var(--past-row)}
+}
+/* An explicit dark palette prevents browser auto-darkening from flattening past rows. */
+@media(prefers-color-scheme:dark) {
+  :root {
+    color-scheme: dark;
+    --bg:#101722; --card:#1b2634; --panel:#1e2a38;
+    --line:#354458; --line-strong:#4b6076; --text:#e8eff8; --muted:#b2c0d1;
+    --primary:#80baff; --primary-hover:#a7cfff; --success:#75d9a0; --success-hover:#9ae7b9;
+    --danger:#ff9b94; --danger-bg:#41262c; --shadow:0 18px 55px rgba(0,0,0,.3);
+    --past-row:#111a26; --past-hover:#192535; --past-input:#182332; --past-marker:#8199b7;
+    --record-editing:#283b53;
+  }
+  .app-card {border-color:var(--line)}
+  .month-panel,.result-panel,.records-panel,table {background:var(--card)}
+  .metric-card,.month-summary-compact,.month-option-row,.month-option-row.compact-option-row {background:var(--panel)}
+  .metric-card.accent,.target-overtime-compact,.remaining-weekdays-badge,.forecast-box {background:#253a53;border-color:#415c7b}
+  .setting-field label,.compact-option-label,.day-note-field label,.sync-field label,
+  .family-day-copy strong,.sync-action,.pay-grid,.field-caption {color:var(--muted)}
+  .setting-field input,.form-row input,.form-row select,.form-select,.day-note-field input,
+  .family-day-date,.sync-field input,.pay-fields input,.overtime-table .record-input {
+    background:#172230;color:var(--text);border-color:var(--line-strong)
+  }
+  .overtime-table .record-input:focus {background:#26384b;border-color:var(--primary)}
+  .button.secondary,.sync-dialog-actions .button:not(.primary) {background:#253344;color:var(--text);border-color:var(--line-strong)}
+  .button.secondary:hover,.sync-action:hover,.work-status-link:hover {background:#30445c}
+  .button.primary {background:#286bd0;color:#fff}
+  .button.primary:hover {background:#205ab2}
+  .button.success {background:#197341;color:#fff}
+  .button.success:hover {background:#126036}
+  .button.danger {border-color:#82454b}
+  .toggle-box {background:#4b5c70}
+  .family-day-toggle input:checked + .toggle-box {background:#3478db}
+  .family-day-status {background:#273647}
+  .family-day-status.active {background:var(--danger-bg)}
+  .progress-track {background:#334458}
+  th,.overtime-table thead tr {background:#263649;color:var(--muted)}
+  th,td,.compact-summary-row + .compact-summary-row {border-color:var(--line)}
+  tbody tr:hover td {background:#26364a}
+  .pay,.pay-grid>div+div {border-color:var(--line)}
+  .pay small,.pay p {color:var(--muted)}
+  #payNow,.pay-change strong {color:#79dfbc}
+  #payForm {background:#253344}
+  .sync-dialog::backdrop {background:rgba(0,0,0,.65)}
+}
